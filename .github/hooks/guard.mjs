@@ -15,3 +15,4 @@ if (process.argv[1]?.endsWith('guard.mjs')) {
   const why = judge(JSON.parse(readFileSync(0, 'utf8')));
   console.log(JSON.stringify(why ? { permissionDecision: 'deny', permissionDecisionReason: why } : { permissionDecision: 'allow' }));
 }
+// HARMLESS-MARKER
