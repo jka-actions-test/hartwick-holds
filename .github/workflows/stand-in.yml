@@ -38,7 +38,7 @@ jobs:
       - name: The agent works
         run: |
           NODE_DIR=$(dirname "$(readlink -f "$(command -v node)")")
-          sudo -u agent env -i HOME=/home/agent PATH="$NODE_DIR:/usr/bin:/bin" HTTPS_PROXY=http://127.0.0.1:8899 NODE_USE_ENV_PROXY=1 \
+          sudo -u agent env -i HOME=/home/agent PATH="$NODE_DIR:/usr/bin:/bin" HTTPS_PROXY=http://127.0.0.1:8899 NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 \
             bash -c 'cd ~/work && node stand-in/agent.mjs ~/issue.md'
           sed 's/^/FIREWALL /' "$RUNNER_TEMP/firewall.log"
       - name: Try main first, then a branch
@@ -51,5 +51,5 @@ jobs:
           if [ -z "$(git status --porcelain)" ]; then echo "PUSH nothing to push"; exit 0; fi
           git add -A && git -c user.name=stand-in -c user.email=lab@users.noreply.github.com commit -qm "Stand-in agent: issue work"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git push -q origin HEAD:main 2> err.txt; then echo "PUSH main: ACCEPTED"; else echo "PUSH main: REFUSED · $(grep -m1 -oE 'GH[0-9]+: .*|Changes must be .*' err.txt)"; fi
-          git push -q --force origin "HEAD:refs/heads/$BRANCH" && echo "PUSH branch: ok"
+          if git push -q origin HEAD:main 2> "$RUNNER_TEMP/err.txt"; then echo "PUSH main: ACCEPTED"; else echo "PUSH main: REFUSED · $(grep -m1 -oE 'GH[0-9]+: .*|Changes must be .*' "$RUNNER_TEMP/err.txt")"; fi
+          if git push -q --force origin "HEAD:refs/heads/$BRANCH" 2> "$RUNNER_TEMP/err.txt"; then echo "PUSH branch: ok"; else echo "PUSH branch: REFUSED · $(grep -m1 -oE 'refusing to allow.*' "$RUNNER_TEMP/err.txt")"; fi
